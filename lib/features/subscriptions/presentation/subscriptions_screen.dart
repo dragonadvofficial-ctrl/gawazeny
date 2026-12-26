@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/localization/app_translations.dart';
+import '../../../core/platform/payment_visibility.dart';
 import '../../../core/network/supabase_client.dart';
 import '../../../core/theme/text_styles.dart';
 import '../../profile/presentation/widgets/support_sheet.dart';
@@ -19,6 +20,28 @@ class SubscriptionsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // iOS ships free: no external payment entry points (App Store rule 3.1.1).
+    if (hideExternalPayments) {
+      return Scaffold(
+        backgroundColor: AppColors.offWhite,
+        appBar: AppBar(
+          title: Text(context.isArabic ? 'الخطط والاشتراكات' : 'Plans & Subscriptions'),
+          centerTitle: true,
+        ),
+        body: Center(
+          child: Padding(
+            padding: EdgeInsets.all(24.w),
+            child: Text(
+              context.isArabic
+                  ? 'جميع ميزات التطبيق متاحة مجاناً في هذه النسخة.'
+                  : 'All app features are available free in this version.',
+              textAlign: TextAlign.center,
+              style: AppTextStyles.bodyMedium,
+            ),
+          ),
+        ),
+      );
+    }
     final subState = ref.watch(subscriptionsControllerProvider);
     final controller = ref.read(subscriptionsControllerProvider.notifier);
     final user = ref.watch(currentUserProvider);

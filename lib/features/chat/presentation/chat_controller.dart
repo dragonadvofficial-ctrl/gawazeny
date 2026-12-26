@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:developer' as developer;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/supabase_client.dart';
+import '../../../core/platform/payment_visibility.dart';
 import '../../../core/preview/preview_config.dart';
 import '../../../core/preview/preview_mock_data.dart';
 import '../data/chat_limit_repository.dart';
@@ -257,7 +258,7 @@ class ChatRoomController extends StateNotifier<ChatRoomState> {
     }
 
     // 2. CHECK MESSAGE RATE LIMIT
-    if (!kPreviewMode) {
+    if (!kPreviewMode && !hideExternalPayments) {
       final limitRepo = _ref.read(chatLimitRepositoryProvider);
       final limitStatus = await limitRepo.checkMessageLimit();
       if (!limitStatus.allowed) {
@@ -342,7 +343,9 @@ class ChatRoomController extends StateNotifier<ChatRoomState> {
           isSending: false,
           errorMessage: rawMsg.isNotEmpty
               ? rawMsg
-              : 'تم استنفاد الحد الأقصى للرسائل المسموح بها لخطة اشتراكك الحالية. يرجى الترقية.',
+              : hideExternalPayments
+                ? 'تعذر إرسال الرسالة الآن، يرجى المحاولة لاحقاً.'
+                : 'تم استنفاد الحد الأقصى للرسائل المسموح بها لخطة اشتراكك الحالية. يرجى الترقية.',
         );
         return;
       }

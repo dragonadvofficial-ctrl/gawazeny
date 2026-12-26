@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/localization/app_translations.dart';
+import '../../../core/platform/payment_visibility.dart';
 import '../../../core/theme/text_styles.dart';
 import '../../../core/network/supabase_client.dart';
 import '../../profile/presentation/widgets/report_user_sheet.dart';
@@ -840,7 +841,7 @@ class _ErrorStrip extends StatelessWidget {
               ),
             ),
           ),
-          if (isLimitError) ...[
+          if (isLimitError && !hideExternalPayments) ...[
             SizedBox(width: 8.w),
             TextButton(
               style: TextButton.styleFrom(

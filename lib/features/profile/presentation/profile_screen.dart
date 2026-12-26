@@ -6,6 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/localization/app_locale_controller.dart';
+import '../../../core/platform/payment_visibility.dart';
 import '../../../core/localization/app_translations.dart';
 import '../../../core/theme/text_styles.dart';
 import '../../auth/presentation/auth_controller.dart';
@@ -450,6 +451,7 @@ class ProfileScreen extends ConsumerWidget {
                       );
                     },
                   ),
+                  if (!hideExternalPayments)
                   _MenuItem(
                     icon: Icons.workspace_premium_outlined,
                     iconColor: const Color(0xFFE6A100),
@@ -772,7 +774,8 @@ class ProfileScreen extends ConsumerWidget {
                 ),
               ),
 
-              // Subscription Pill
+              // Subscription Pill (hidden on iOS: no external payments)
+              if (!hideExternalPayments)
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
                 decoration: BoxDecoration(
